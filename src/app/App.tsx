@@ -1,3 +1,4 @@
+import { useCanvasPreferences } from '../state/canvasPreferences';
 import {
   copyTransformRecipe,
   pasteTransformRecipe,
@@ -266,6 +267,7 @@ export default function App() {
       proportional: true,
       tolerance: (6 * camera.width) / paperWidth,
       direction: Math.sign(factor - 1),
+      margin: useCanvasPreferences.getState().guideMargin,
     });
     if (change((s) => moveViewport(s, graphId, result.bounds)))
       setResizeFeedback({ scene: useDocument.getState().scene, guides: result.guides });
@@ -842,6 +844,8 @@ export default function App() {
       />
       {home && (
         <HomeScreen
+          engine={rendering.engine}
+          onReconnect={rendering.reconnect}
           figures={recents}
           onNew={() => void newDocument()}
           onOpen={() => fileRef.current?.click()}
@@ -1008,7 +1012,7 @@ export default function App() {
                 onResizeGuides={(guides) =>
                   setResizeFeedback({ scene: useDocument.getState().scene, guides })
                 }
-                showHandles={propertiesOpen && !imageSelected && !selectedSet}
+                showHandles
                 disabled={rendering.pending || rendering.stale}
                 onSelect={(id, series) => {
                   setImageSelected(false);

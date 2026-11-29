@@ -1,8 +1,9 @@
 import type { Bounds, Graph, Scene } from '../../core/scene/types';
 import { graphBox } from '../../core/geometry/coordinates';
 import { graphParents } from '../composition/layout';
-import type { SmartGuide } from './guides';
+import { marginBox, type SmartGuide } from './guides';
 type Options = {
+  margin?: number;
   corner: number;
   centered?: boolean;
   proportional?: boolean;
@@ -41,6 +42,35 @@ export function snapGraphResize(
     width: scene.page.size[0],
     height: scene.page.size[1],
   });
+  const margin = options.margin ?? 0;
+  for (const target of targets.slice(0, -1)) {
+    const outer = marginBox(
+      { x: target.left, y: target.top, width: target.width, height: target.height },
+      -margin,
+    );
+    if (outer)
+      targets.push({
+        left: outer.x,
+        top: outer.y,
+        right: outer.x + outer.width,
+        bottom: outer.y + outer.height,
+        width: outer.width,
+        height: outer.height,
+      });
+  }
+  const inner = marginBox(
+    { x: 0, y: 0, width: scene.page.size[0], height: scene.page.size[1] },
+    margin,
+  );
+  if (inner)
+    targets.push({
+      left: inner.x,
+      top: inner.y,
+      right: inner.x + inner.width,
+      bottom: inner.y + inner.height,
+      width: inner.width,
+      height: inner.height,
+    });
   const left = options.corner % 2 === 0,
     bottom = options.corner < 2;
   const anchor = {

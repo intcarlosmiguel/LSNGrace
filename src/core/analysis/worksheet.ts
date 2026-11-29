@@ -62,6 +62,22 @@ export function transformSeries(set: DataSet, expression: string, target: 'x' | 
   for (let i = 2; i < (sheet.baseRows[0]?.length ?? 2); i++)
     vectors[`d${i - 1}`] = sheet.baseRows.map((row) => row[i]);
   sheet.columns.forEach((c) => (vectors[c.id] = c.values));
+  // Indexed references use worksheet row numbers (1-based), including hidden rows.
+  // Substitute numeric literals before parsing arithmetic; never evaluate user code.
+  source = source.replace(
+    /\b([a-z][a-z0-9]*)\s*\[([^\[\]]*)\]/gi,
+    (_, name: string, index: string) => {
+      name = name.toLowerCase();
+      if (!Object.hasOwn(vectors, name)) throw Error(`Coluna ${name} não encontrada.`);
+      index = index.trim();
+      const row = Number(index);
+      if (!/^\d+$/.test(index) || !Number.isSafeInteger(row) || row < 1 || row > count)
+        throw Error(`Índice inválido em ${name}[${index}]. Use um número inteiro de 1 a ${count}.`);
+      const value = vectors[name][row - 1];
+      if (!Number.isFinite(value)) throw Error(`Valor não finito em ${name}[${index}].`);
+      return `(${value})`;
+    },
+  );
   // Aggregates accept a single column name; no execution of user code.
   source = source.replace(
     /\b(mean|avg|sum|min|max|std|sd|norm)\s*\(\s*([a-z][a-z0-9]*)\s*\)/gi,

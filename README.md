@@ -10,16 +10,25 @@ Ambiente de gráficos científicos inspirado no xmgrace. A aplicação permite c
 
 No Linux, execute `./LSNGrace` ou abra o atalho **LSNGrace.desktop** nesta pasta (se o gerenciador de arquivos solicitar, permita sua execução). O iniciador compila a aplicação, inicia o servidor local e abre uma janela própria no Chrome/Chromium; em outros navegadores, abre uma aba. Abrir novamente reutiliza o servidor ativo. Fechar a janela mantém o servidor disponível.
 
-O iniciador requer Node.js 24+, npm e Grace (`gracebat`). Instala as dependências com `npm ci` quando necessário. Use `./LSNGrace --no-open` para iniciar sem abrir uma janela. O log fica em `.lsngrace/server.log`, e o PID em `.lsngrace/server.pid`. O atalho aponta para `/home/miguel/Documentos/GitHub/LSNGrace`; ajuste seus campos `Exec` e `Path` se mover o projeto.
+O iniciador requer Node.js 22.12+, npm e Grace (`gracebat`). Instala as dependências com `npm ci` quando necessário. Use `./LSNGrace --no-open` para iniciar sem abrir uma janela. O log fica em `.lsngrace/server.log`, e o PID em `.lsngrace/server.pid`. O atalho aponta para `/home/miguel/Documentos/GitHub/LSNGrace`; ajuste seus campos `Exec` e `Path` se mover o projeto.
 
-Requisitos: Node.js 24 LTS, npm e **Grace (`gracebat`) no PATH**. Esta versão usa o programa original instalado para desenhar e salvar as figuras.
+Requisitos: Node.js 22.12+ (ou 24 LTS), npm e **Grace (`gracebat`) no PATH**. Esta versão usa o programa original instalado para desenhar e salvar as figuras.
 
 ```bash
+# Com NVM: ativa a versão definida em .nvmrc
+nvm install
+nvm use
 npm ci
 npm run dev
 ```
 
 Abra <http://127.0.0.1:1420>. O LSNGrace inicia com um gráfico vazio ou recupera o último rascunho válido salvo neste navegador.
+
+## Testar no navegador
+
+Com Node.js 22.12+ (ou 24 LTS) e Grace (`gracebat`) instalados, execute `npm ci` e `npm run dev`, e abra http://127.0.0.1:1420 no navegador. O servidor local precisa permanecer em execução para renderizar e exportar com o Grace.
+
+As explicações ficam nos ícones **?**: passe o mouse, use Tab para focar ou toque para abrir. Escape fecha a ajuda.
 
 ## Interface focada no gráfico
 

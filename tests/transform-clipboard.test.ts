@@ -110,3 +110,15 @@ test('A pasted recipe is one undoable edit', () => {
   useDocument.getState().redo();
   assert.equal(useDocument.getState().scene, after);
 });
+
+test('Indexed normalization recipes use the destination first row', () => {
+  const source = set(4),
+    destination = set(10);
+  transformSeries(source, 'y = y/y[1]');
+  const recipe = copyTransformRecipe(source);
+  pasteTransformRecipe(destination, recipe);
+  assert.deepEqual(
+    destination.rows.map((row) => row[1]),
+    [1, 2, 3],
+  );
+});

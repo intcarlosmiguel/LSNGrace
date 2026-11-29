@@ -1,7 +1,7 @@
 import type { Graph, Point, Scene, Bounds } from '../../core/scene/types';
 import { graphBox } from '../../core/geometry/coordinates';
 import { graphParents } from '../composition/layout';
-import { snapBox } from './guides';
+import { marginBox, snapBox } from './guides';
 /** Translate a viewport, leaving data/worlds untouched; moving descendants are not targets. */
 export function graphMove(
   scene: Scene,
@@ -10,6 +10,7 @@ export function graphMove(
   to: Point,
   tolerance: number,
   free = false,
+  margin = 0,
 ) {
   const unit = Math.min(...scene.page.size),
     original = graphBox(scene, graph.viewport);
@@ -34,7 +35,14 @@ export function graphMove(
       const b = graphBox(scene, g.viewport);
       return { x: b.left, y: b.top, width: b.width, height: b.height };
     });
-  targets.push({ x: 0, y: 0, width: scene.page.size[0], height: scene.page.size[1] });
+  for (const target of [...targets]) {
+    const outer = marginBox(target, -margin);
+    if (outer) targets.push(outer);
+  }
+  const page = { x: 0, y: 0, width: scene.page.size[0], height: scene.page.size[1] };
+  const inner = marginBox(page, margin);
+  if (inner) targets.push(inner);
+  targets.push(page);
   const result = free ? { box, guides: [] } : snapBox(box, targets, tolerance);
   const dx = (result.box.x - original.left) / unit,
     dy = -(result.box.y - original.top) / unit;

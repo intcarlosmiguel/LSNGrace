@@ -1,3 +1,5 @@
+import { SmartGuideMargin } from '../../components/SmartGuideMargin';
+import { HelpTip } from '../../components/HelpTip';
 import { useState } from 'react';
 import { UnitSelect } from '../../components/SizeFields';
 import {
@@ -45,13 +47,13 @@ export function ImageProperties({ scene, change, onAdd }: Props) {
             setUnit(u as LengthUnit);
           }}
         />
-        <p className="field-hint">
+        <HelpTip>
           {unit === '%'
             ? `100% = ${reference.join(' × ')} pt ao selecionar esta unidade.`
             : unit === 'px'
               ? 'Pixels de referência a 96 px por polegada. O zoom da tela não altera esta medida.'
               : 'Dimensão física da imagem de publicação.'}
-        </p>
+        </HelpTip>
         <div className="field-pair">
           <NumberField
             label="Largura da imagem"
@@ -104,10 +106,11 @@ export function ImageProperties({ scene, change, onAdd }: Props) {
         </label>
       </section>
       <section className="property-section">
+        <SmartGuideMargin />
         <h3>Composição dos gráficos</h3>
-        <p className="field-hint">
+        <HelpTip>
           Organize os gráficos na imagem. Gráficos internos acompanham o gráfico que os contém.
-        </p>
+        </HelpTip>
         <div className="layout-actions">
           <button className="button" onClick={() => change((s) => arrangeGraphs(s, 'row'))}>
             Lado a lado
@@ -185,17 +188,15 @@ export function GraphPlacement({
   return (
     <section className="property-section graph-placement">
       <h3>Posição na imagem</h3>
-      <p className="field-hint">
+      <HelpTip>
         Altere a área ocupada na imagem. O zoom dos dados é controlado pelos botões + e − do canvas.
-      </p>
+      </HelpTip>
       <UnitSelect
         label="Unidade do gráfico"
         value={sizeUnit}
         onChange={(u) => setSizeUnit(u as LengthUnit)}
       />
-      {sizeUnit === '%' && (
-        <p className="field-hint">Percentuais da largura e da altura da imagem.</p>
-      )}
+      {sizeUnit === '%' && <HelpTip>Percentuais da largura e da altura da imagem.</HelpTip>}
       <div className="field-pair">
         {['Esquerda', 'Topo', 'Largura', 'Altura'].map((name, i) => {
           const label = `${name} (${sizeUnit})`;
@@ -219,11 +220,12 @@ export function GraphPlacement({
         />
         Manter proporção do gráfico
       </label>
-      <p className="field-hint">
+      <HelpTip>
         Arraste os cantos para redimensionar. Shift mantém a proporção; Alt redimensiona pelo
         centro. Guias inteligentes alinham à imagem e aos outros gráficos; Ctrl/Cmd permite arrastar
         livremente.
-      </p>
+      </HelpTip>
+      <SmartGuideMargin />
       <div className="layout-actions">
         <button
           className="button"

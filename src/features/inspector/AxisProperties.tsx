@@ -1,3 +1,4 @@
+import { HelpTip } from '../../components/HelpTip';
 import { useEffect, useState } from 'react';
 import { FontSizeField } from '../../components/SizeFields';
 import { NumberField } from '../../components/Fields';
@@ -225,10 +226,10 @@ export function AxisProperties({ scene, graph, axisId, change, focusLabel = fals
                   a.tickLabels.format = v as Axis['tickLabels']['format'];
                 },
               )}
-              <p className="field-hint">
+              <HelpTip>
                 Escolha como exibir as potências nos números do eixo. O intervalo define o fator
                 entre marcas principais (10, 100, 1000…).
-              </p>
+              </HelpTip>
             </>
           )}
           {axis.tickLabels.format !== 'general' && (
@@ -317,10 +318,10 @@ export function AxisProperties({ scene, graph, axisId, change, focusLabel = fals
               a.tickLabels.enabled = v;
             })}
           </div>
-          <p className="field-hint">
+          <HelpTip>
             Ocultar a barra também desativa a moldura sobreposta. As barras do outro eixo, marcas e
             números têm controles independentes.
-          </p>
+          </HelpTip>
         </div>
       </div>
       <div
@@ -493,9 +494,9 @@ export function AxisProperties({ scene, graph, axisId, change, focusLabel = fals
           {check('Passar pela origem', axis.zero ?? false, (a, v) => {
             a.zero = v;
           })}
-          <p className="field-hint">
+          <HelpTip>
             Deslocamentos normal e oposto em coordenadas de página do Grace.
-          </p>
+          </HelpTip>
           <div className="field-pair">
             {number('Deslocamento normal', axis.offset?.[0] ?? 0, (a, v) => {
               a.offset = [v, a.offset?.[1] ?? 0];

@@ -1,6 +1,10 @@
+import { GraceSetup } from './GraceSetup';
+import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
 import type { RecentFigure } from '../../state/recent';
 export function HomeScreen({
+  engine,
+  onReconnect,
   figures,
   onNew,
   onOpen,
@@ -8,6 +12,8 @@ export function HomeScreen({
   onChoose,
   onDelete,
 }: {
+  engine: { available: boolean; checked: boolean; version: string };
+  onReconnect: () => void;
   figures: RecentFigure[];
   onNew: () => void;
   onOpen: () => void;
@@ -20,8 +26,9 @@ export function HomeScreen({
       <div className="home-heading">
         <span className="eyebrow">SEU ESPAÇO DE FIGURAS CIENTÍFICAS</span>
         <h1>Da simulação à publicação.</h1>
-        <p>Crie gráficos, abra projetos Grace e continue suas imagens recentes.</p>
+        <HelpTip>Crie gráficos, abra projetos Grace e continue suas imagens recentes.</HelpTip>
       </div>
+      <GraceSetup engine={engine} onReconnect={onReconnect} />
       <div className="home-actions">
         <button onClick={onNew}>
           <Icon name="plus" size={28} />
@@ -77,7 +84,7 @@ export function HomeScreen({
           ))}
         </div>
       ) : (
-        <p className="home-empty">Suas imagens aparecerão aqui ao criar ou abrir um gráfico.</p>
+        <HelpTip>Suas imagens aparecerão aqui ao criar ou abrir um gráfico.</HelpTip>
       )}
     </main>
   );

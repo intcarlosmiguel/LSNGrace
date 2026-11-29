@@ -1,3 +1,4 @@
+import { HelpTip } from '../../components/HelpTip';
 import { useState } from 'react';
 import { rasterSize, type RasterOptions } from '../../core/export/raster';
 export type FigureFormat = 'svg' | 'png' | 'eps' | 'pdf';
@@ -74,14 +75,14 @@ export function ExportSettings({
               {dpi} DPI
             </p>
           )}
-          <p className="field-hint">
+          <HelpTip>
             O DPI usa o tamanho físico da imagem e fica gravado no arquivo PNG.
-          </p>
+          </HelpTip>
         </>
       ) : (
-        <p className="field-hint">
+        <HelpTip>
           Formato vetorial: linhas e textos mantêm a definição em qualquer tamanho. Não utiliza DPI.
-        </p>
+        </HelpTip>
       )}
       {error && (
         <p className="field-error" role="alert">

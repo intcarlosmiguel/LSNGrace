@@ -1,3 +1,4 @@
+import { HelpTip } from '../../components/HelpTip';
 import { compileExpression } from '../../core/analysis/expression';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -335,12 +336,11 @@ export function RegressionPanel({
                   spellCheck={false}
                 />
               </label>
-              <small>
+              <HelpTip>
                 Ex.: y = a0*cos(a1*x+a2) ou {String.raw`$y=a_0\exp(-\frac{x}{a_1})+a_2$`}. Use a0…a9
                 ou letras gregas, como \alpha e \tau.
-              </small>
-              <details>
-                <summary>Funções e LaTeX aceitos</summary>
+              </HelpTip>
+              <HelpTip label="Funções e LaTeX aceitos">
                 <p>
                   sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, acosh, atanh,
                   exp, ln, log, log10, log2, sqrt, sqr, abs, pow, sgn, minof e maxof. ln e log são
@@ -352,7 +352,7 @@ export function RegressionPanel({
                   sigma, tau, phi e omega (também com índice de 0 a 9). Outras funções e comandos
                   produzem uma mensagem de erro.
                 </p>
-              </details>
+              </HelpTip>
               {customExpression.compiled ? (
                 <>
                   <div
@@ -450,14 +450,14 @@ export function RegressionPanel({
               <input name="degree" type="number" min="1" max="10" defaultValue="2" required />
             </label>
           )}
-          <p>
+          <HelpTip>
             {method === 'custom'
               ? 'Levenberg–Marquardt com valores iniciais, parâmetros fixos e limites opcionais.'
               : nonlinear
                 ? 'Levenberg–Marquardt. Largura positiva; base e amplitude livres.'
                 : 'QR com centralização e escala de X. Potência e exponencial ajustam ln(Y); inversa ajusta 1/Y.'}{' '}
             Ajuste não ponderado; DX e DY não são usados como pesos.
-          </p>
+          </HelpTip>
           {nonlinear && (
             <label>
               Iniciais: base; amplitude; centro; largura

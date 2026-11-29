@@ -106,16 +106,62 @@ export function addGraph(scene: Scene, anchorId: number, placement: Placement): 
     g.frame.background.pattern = 1;
     g.frame.background.color = scene.page.background;
   } else {
-    // Place outside existing viewports temporarily so it cannot be mistaken for an inset.
-    g.viewport = [-2, -2, -1, -1];
+    // Adding a panel must never run the explicit layout command on existing panels.
+    // Extend the publication sheet to the right/bottom instead of shrinking its contents.
+    const anchor = parent ?? scene.graphs[0] ?? g;
+    const [left, bottom, right, top] = anchor.viewport;
+    const width = right - left,
+      height = top - bottom,
+      gap = 0.18;
+    if (placement === 'below') {
+      const edge = Math.min(...scene.graphs.map((item) => item.viewport[1]));
+      g.viewport = [left, edge - gap - height, right, edge - gap];
+    } else {
+      const edge = Math.max(...scene.graphs.map((item) => item.viewport[2]));
+      g.viewport = [edge + gap, bottom, edge + gap + width, top];
+    }
+    const oldUnit = Math.min(...scene.page.size);
+    // Grace's PAGE SIZE accepts integer points only.
+    const nextWidth = Math.ceil(Math.max(scene.page.size[0], (g.viewport[2] + 0.15) * oldUnit));
+    const nextHeight = Math.ceil(scene.page.size[1] + Math.max(0, 0.15 - g.viewport[1]) * oldUnit);
+    const extraY = (nextHeight - scene.page.size[1]) / oldUnit;
+    if (nextWidth > 4096 || nextHeight > 4096)
+      throw Error(
+        'A imagem excederia 4096 pt. Organize os gráficos ou reduza suas dimensões antes de adicionar outro.',
+      );
+    const nextUnit = Math.min(nextWidth, nextHeight);
+    const ratio = oldUnit / nextUnit;
+    // Preserve physical coordinates, including legends and inset membership.
+    for (const item of [...scene.graphs, g]) {
+      item.viewport = item.viewport.map((n, i) => (n + (i % 2 ? extraY : 0)) * ratio) as Bounds;
+      if (item.legend.coordinates === 'view')
+        item.legend.position = [
+          item.legend.position[0] * ratio,
+          (item.legend.position[1] + extraY) * ratio,
+        ];
+    }
+    for (const annotation of [
+      ...scene.annotations,
+      ...scene.graphs.flatMap((item) => item.annotations),
+    ]) {
+      if (annotation.coordinates !== 'view') continue;
+      if ('position' in annotation)
+        annotation.position = [
+          annotation.position[0] * ratio,
+          (annotation.position[1] + extraY) * ratio,
+        ];
+      else
+        annotation.bounds = annotation.bounds.map(
+          (n, i) => (n + (i % 2 ? extraY : 0)) * ratio,
+        ) as Bounds;
+    }
+    scene.page.size = [nextWidth, nextHeight];
   }
   g.legend.position = [
     g.viewport[0] + (g.viewport[2] - g.viewport[0]) * 0.05,
     g.viewport[3] - (g.viewport[3] - g.viewport[1]) * 0.08,
   ];
   scene.graphs.push(g);
-  if (placement !== 'inset' || !parent)
-    arrangeGraphs(scene, placement === 'below' ? 'column' : 'row');
   return id;
 }
 export function resizeImage(scene: Scene, width: number, height: number) {

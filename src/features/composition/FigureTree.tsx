@@ -1,3 +1,4 @@
+import { HelpTip } from '../../components/HelpTip';
 import { useRegressionModifier } from '../../components/useRegressionModifier';
 import { useCallback, useState, type MouseEvent } from 'react';
 import { TreeContextMenu, type TreeTarget } from './TreeContextMenu';
@@ -263,14 +264,14 @@ export function FigureTree({
         </span>
         <Icon name="settings" size={16} />
       </button>
-      <div className="tree-regression-hint">
+      <HelpTip label="Ajuda sobre regressão">
         <Icon name="chart" size={15} />
         <span>
           <kbd>Ctrl</kbd> + clique na série
           <br />
           <strong>Abrir regressão</strong>
         </span>
-      </div>
+      </HelpTip>
       <div className="hierarchy-graphs">
         {scene.graphs.filter((g) => !parents.has(g.id)).map((g) => renderGraph(g.id, 0))}
       </div>

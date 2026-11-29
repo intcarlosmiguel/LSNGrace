@@ -171,3 +171,54 @@ test('Stale worksheet metadata never overwrites manually edited visible data', (
   assert.equal(parsed.graphs[0].sets[0].rows[0][1], 9);
   assert.equal(parsed.graphs[0].sets[0].worksheet, undefined);
 });
+
+test('Indexed columns use one-based worksheet rows and snapshot active values', () => {
+  const s = source();
+  transformSeries(s, 'y = y/y[1]');
+  assert.deepEqual(
+    s.rows.map((r) => r[1]),
+    [1, 2, 3, 4],
+  );
+  transformSeries(s, 'y = y + c1[2] + y0[3] + x0[4]');
+  assert.deepEqual(
+    s.rows.map((r) => r[1]),
+    [19, 20, 21, 22],
+  );
+  transformSeries(s, 'x = X / X [ 2 ]');
+  assert.deepEqual(
+    s.rows.map((r) => r[0]),
+    [0.5, 1, 1.5, 2],
+  );
+});
+
+test('Indexed values include hidden rows and combine with aggregate functions', () => {
+  const s = source();
+  setWorksheetRowHidden(s, 0, true);
+  transformSeries(s, 'y = y/y[1] + mean(y)');
+  assert.deepEqual(s.worksheet?.columns[0].values, [11, 12, 13, 14]);
+  assert.deepEqual(
+    s.rows.map((r) => r[1]),
+    [12, 13, 14],
+  );
+});
+
+test('Invalid indexes and division by zero leave the dataset unchanged', () => {
+  const s = source();
+  for (const expression of [
+    'y/y[0]',
+    'y/y[5]',
+    'y/y[-1]',
+    'y/y[1.5]',
+    'y/y[i]',
+    'y/z[1]',
+    'y/y[9007199254740992]',
+  ]) {
+    const before = structuredClone(s);
+    assert.throws(() => transformSeries(s, expression), /Índice inválido|Coluna z não encontrada/);
+    assert.deepEqual(s, before);
+  }
+  s.rows[0][1] = 0;
+  const before = structuredClone(s);
+  assert.throws(() => transformSeries(s, 'y = y/y[1]'), /Resultado não finito/);
+  assert.deepEqual(s, before);
+});

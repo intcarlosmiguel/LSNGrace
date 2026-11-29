@@ -1,5 +1,6 @@
+import { HelpTip } from '../../components/HelpTip';
 import { WidthHandle } from '../../components/WidthHandle';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import type { DataSet } from '../../core/scene/types';
 import {
@@ -20,21 +21,6 @@ export function TransformPanel({
   onClose: () => void;
 }) {
   const sheet = worksheetFor(set);
-  const helpId = useId();
-  const [showHelp, setShowHelp] = useState(() => {
-    try {
-      return localStorage.getItem('lsngrace.transform-help') !== 'hidden';
-    } catch {
-      return true;
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem('lsngrace.transform-help', showHelp ? 'visible' : 'hidden');
-    } catch {
-      /* Optional display preference. */
-    }
-  }, [showHelp]);
   const [widths, setWidths] = useState<{
     editor: number;
     table: number;
@@ -118,15 +104,54 @@ export function TransformPanel({
           </small>
         </div>
         <div className="transform-header-actions">
-          <button
-            className={`button ${showHelp ? 'active' : ''}`}
-            aria-label={`${showHelp ? 'Ocultar' : 'Mostrar'} Como transformar`}
-            aria-expanded={showHelp}
-            aria-controls={helpId}
-            onClick={() => setShowHelp((value) => !value)}
-          >
-            <Icon name={showHelp ? 'eyeOff' : 'eye'} size={15} /> Como transformar
-          </button>
+          <HelpTip label="Como transformar dados">
+            <h3>Como transformar</h3>
+            <p>
+              Arraste as divisórias para ajustar a largura do editor e da tabela. Arraste a borda
+              direita de cada cabeçalho para ajustar uma coluna; duplo clique restaura o tamanho
+              inicial.
+            </p>
+            <p>
+              <code>x</code> e <code>y</code> são os valores atualmente usados no gráfico.{' '}
+              <code>x0</code> e <code>y0</code> são os originais. <code>c1</code>, <code>c2</code>…
+              são as colunas criadas; <code>i</code> é o número da linha. Use <code>y[1]</code>,{' '}
+              <code>x[2]</code> ou <code>c1[3]</code> para um valor fixo da coluna; os índices
+              começam em 1 e incluem linhas ocultas.
+            </p>
+            <dl>
+              {[
+                ['y = y - 20', 'Deslocar Y em −20'],
+                ['x = x * 1e-3', 'Converter a escala de X'],
+                ['y = log10(y)', 'Logaritmo decimal (Y > 0)'],
+                ['y = (y - mean(y))/std(y)', 'Padronizar Y'],
+                ['y = norm(y)', 'Normalizar por max(abs(Y))'],
+                ['y = y/y[1]', 'Dividir Y pelo primeiro valor'],
+                ['y = c1 * 2', 'Usar uma coluna anterior'],
+                ['y = sin(x) + y0', 'Combinar função e originais'],
+              ].map(([code, label]) => (
+                <div key={code}>
+                  <button title="Usar exemplo" onClick={() => setExpression(code)}>
+                    <code>{code}</code>
+                  </button>
+                  <dd>{label}</dd>
+                </div>
+              ))}
+            </dl>
+            <p>
+              Operadores: + − * / ^. Funções: sin, cos, exp, ln, log10, sqrt, abs e outras do editor
+              de regressão. Agregados: mean/avg, sum, min, max, std/sd (amostral).
+            </p>
+            <p>
+              Transformações calculam todas as linhas, inclusive ocultas. Os agregados também usam
+              todas as linhas. Cada coluna guarda o resultado daquela etapa; excluir uma coluna não
+              recalcula as seguintes.
+            </p>
+            <p>
+              Ocultar uma linha exclui o ponto do gráfico, regressões e exportação de dados
+              visíveis, sem apagar a linha. O projeto AGR e o rascunho preservam a tabela completa.
+              Ctrl+Z/Ctrl+Y desfazem/refazem as alterações.
+            </p>
+          </HelpTip>
           <button className="icon-button" aria-label="Fechar transformações" onClick={onClose}>
             <Icon name="close" size={18} />
           </button>
@@ -135,9 +160,7 @@ export function TransformPanel({
       <div
         className="transform-layout"
         style={{
-          gridTemplateColumns: showHelp
-            ? `${widths.editor}px 8px ${widths.table}px 8px minmax(210px, 1fr)`
-            : `${widths.editor}px 8px minmax(260px,1fr)`,
+          gridTemplateColumns: `${widths.editor}px 8px minmax(260px,1fr)`,
         }}
       >
         <div className="transform-controls">
@@ -179,7 +202,7 @@ export function TransformPanel({
                 <option value="x">X</option>
               </select>
             </label>
-            <small>Se escrever x = ou y =, a expressão determina o eixo.</small>
+            <HelpTip>Se escrever x = ou y =, a expressão determina o eixo.</HelpTip>
             <button className="button primary" type="submit" disabled={!sheet.baseRows.length}>
               Criar coluna e aplicar
             </button>
@@ -190,10 +213,10 @@ export function TransformPanel({
             </p>
           )}
           {notice && <p role="status">{notice}</p>}
-          <p>
+          <HelpTip>
             Os originais X0/Y0 são preservados. Você pode usar qualquer coluna em X ou Y pelos
             botões do cabeçalho.
-          </p>
+          </HelpTip>
           <button
             className="button"
             onClick={() =>
@@ -376,67 +399,6 @@ export function TransformPanel({
             </button>
           </footer>
         </div>
-        {showHelp && (
-          <WidthHandle
-            label="Largura da tabela de transformações"
-            value={widths.table}
-            min={260}
-            max={1000}
-            initial={340}
-            onChange={(table) => setWidths((current) => ({ ...current, table }))}
-          />
-        )}
-
-        <aside
-          id={helpId}
-          className="transform-help"
-          aria-label="Como transformar dados"
-          hidden={!showHelp}
-        >
-          <h3>Como transformar</h3>
-          <p>
-            Arraste as divisórias para ajustar a largura do editor e da tabela. Arraste a borda
-            direita de cada cabeçalho para ajustar uma coluna; duplo clique restaura o tamanho
-            inicial.
-          </p>
-          <p>
-            <code>x</code> e <code>y</code> são os valores atualmente usados no gráfico.{' '}
-            <code>x0</code> e <code>y0</code> são os originais. <code>c1</code>, <code>c2</code>…
-            são as colunas criadas; <code>i</code> é o número da linha.
-          </p>
-          <dl>
-            {[
-              ['y = y - 20', 'Deslocar Y em −20'],
-              ['x = x * 1e-3', 'Converter a escala de X'],
-              ['y = log10(y)', 'Logaritmo decimal (Y > 0)'],
-              ['y = (y - mean(y))/std(y)', 'Padronizar Y'],
-              ['y = norm(y)', 'Normalizar por max(abs(Y))'],
-              ['y = c1 * 2', 'Usar uma coluna anterior'],
-              ['y = sin(x) + y0', 'Combinar função e originais'],
-            ].map(([code, label]) => (
-              <div key={code}>
-                <button title="Usar exemplo" onClick={() => setExpression(code)}>
-                  <code>{code}</code>
-                </button>
-                <dd>{label}</dd>
-              </div>
-            ))}
-          </dl>
-          <p>
-            Operadores: + − * / ^. Funções: sin, cos, exp, ln, log10, sqrt, abs e outras do editor
-            de regressão. Agregados: mean/avg, sum, min, max, std/sd (amostral).
-          </p>
-          <p>
-            Transformações calculam todas as linhas, inclusive ocultas. Os agregados também usam
-            todas as linhas. Cada coluna guarda o resultado daquela etapa; excluir uma coluna não
-            recalcula as seguintes.
-          </p>
-          <p>
-            Ocultar uma linha exclui o ponto do gráfico, regressões e exportação de dados visíveis,
-            sem apagar a linha. O projeto AGR e o rascunho preservam a tabela completa.
-            Ctrl+Z/Ctrl+Y desfazem/refazem as alterações.
-          </p>
-        </aside>
       </div>
     </section>
   );

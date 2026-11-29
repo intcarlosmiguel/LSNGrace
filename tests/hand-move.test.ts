@@ -79,3 +79,18 @@ test('Free move bypasses snapping and viewport scaling still rejects the navigat
     });
   assert.equal(canLiveZoom(base, resized), false);
 });
+
+test('Moving a graph honors the page inset and a gap from neighboring graphs', () => {
+  const s = createBlank();
+  s.page.size = [600, 600];
+  s.graphs[0].viewport = [0.1, 0.1, 0.4, 0.4];
+  const page = graphMove(s, s.graphs[0], [0, 0], [-35, 0], 3, false, 24);
+  near(page.bounds[0] * 600, 24);
+  const other = createGraph(1);
+  other.viewport = [0.6, 0.1, 0.9, 0.4];
+  s.graphs.push(other);
+  const adjacent = graphMove(s, s.graphs[0], [0, 0], [95, 0], 3, false, 24);
+  near(adjacent.bounds[2] * 600, 360 - 24);
+  const withoutMargin = graphMove(s, s.graphs[0], [0, 0], [-35, 0], 3, false, 0);
+  near(withoutMargin.bounds[0] * 600, 25);
+});

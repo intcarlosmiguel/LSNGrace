@@ -39,8 +39,30 @@ export function estimatedLegendBox(scene: Scene, g: Graph): HitBox {
     height: Math.max(20, sets.length * g.legend.size * unit * 0.04 + unit * 0.015),
   };
 }
+/** Additional alignment targets in publication points, independent of screen zoom. */
+export function marginBox(box: HitBox, margin: number): HitBox | undefined {
+  if (
+    !Number.isFinite(margin) ||
+    margin === 0 ||
+    box.width - 2 * margin <= 0 ||
+    box.height - 2 * margin <= 0
+  )
+    return undefined;
+  return {
+    x: box.x + margin,
+    y: box.y + margin,
+    width: box.width - 2 * margin,
+    height: box.height - 2 * margin,
+  };
+}
 /** Snap within a screen-sized tolerance, never to a coarse fixed page grid. */
-export function snapLegend(scene: Scene, graphId: number, box: HitBox, tolerance: number) {
+export function snapLegend(
+  scene: Scene,
+  graphId: number,
+  box: HitBox,
+  tolerance: number,
+  margin = 0,
+) {
   const [width, height] = scene.page.size;
   const targets: { box: HitBox }[] = scene.graphs
     .filter((g) => g.enabled && !g.hidden)
@@ -48,6 +70,12 @@ export function snapLegend(scene: Scene, graphId: number, box: HitBox, tolerance
       const b = graphBox(scene, g.viewport);
       return { box: { x: b.left, y: b.top, width: b.width, height: b.height } };
     });
+  for (const target of [...targets]) {
+    const inner = marginBox(target.box, margin);
+    if (inner) targets.push({ box: inner });
+  }
+  const pageMargin = marginBox({ x: 0, y: 0, width, height }, margin);
+  if (pageMargin) targets.push({ box: pageMargin });
   for (const g of scene.graphs)
     if (g.id !== graphId && g.enabled && !g.hidden && g.legend.enabled)
       targets.push({ box: estimatedLegendBox(scene, g) });

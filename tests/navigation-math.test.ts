@@ -143,3 +143,12 @@ test('Math composition produces self-contained paths, restores native text color
   assert.ok(!output.includes(`>${entry.marker}<`));
   assert.ok(!/foreignObject|<script|href="https?:/.test(output));
 });
+
+test('Legends snap inside the plot with a fixed publication margin', () => {
+  const s = createBlank();
+  s.page.size = [600, 600];
+  s.graphs[0].viewport = [0.1, 0.1, 0.9, 0.9];
+  const result = snapLegend(s, 0, { x: 85, y: 85, width: 50, height: 25 }, 3, 24);
+  assert.equal(result.box.x, 84);
+  assert.equal(result.box.y, 84);
+});

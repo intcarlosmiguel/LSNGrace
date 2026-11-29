@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip';
 import { useState } from 'react';
 import { NumberField } from './Fields';
 import {
@@ -64,7 +65,7 @@ export function FontSizeField({
         />
         <UnitSelect label={`Unidade: ${label}`} value={unit} onChange={setUnit} font />
       </div>
-      {unit === '%' && <p className="field-hint">100% corresponde ao tamanho padrão do Grace.</p>}
+      {unit === '%' && <HelpTip>100% corresponde ao tamanho padrão do Grace.</HelpTip>}
     </div>
   );
 }

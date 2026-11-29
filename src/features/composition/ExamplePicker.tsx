@@ -1,3 +1,4 @@
+import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
 export function ExamplePicker({
   onChoose,
@@ -12,7 +13,7 @@ export function ExamplePicker({
         <div>
           <span className="eyebrow">EXEMPLOS</span>
           <h2>Escolha a imagem de exemplo</h2>
-          <p>Todos os gráficos, séries e dados podem ser editados.</p>
+          <HelpTip>Todos os gráficos, séries e dados podem ser editados.</HelpTip>
         </div>
         <button className="icon-button" aria-label="Fechar exemplos" onClick={onClose}>
           <Icon name="close" />
@@ -36,9 +37,9 @@ export function ExamplePicker({
           <span>Dois gráficos lado a lado e um gráfico interno.</span>
         </button>
       </div>
-      <p className="example-note">
+      <HelpTip>
         Dados sintéticos. Você pode desfazer a criação para recuperar a imagem anterior.
-      </p>
+      </HelpTip>
     </section>
   );
 }

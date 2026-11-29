@@ -101,3 +101,27 @@ test('Repeated button steps progress past an already snapped edge instead of get
   });
   assert.ok(r.bounds[2] - r.bounds[0] > 110 / 600);
 });
+
+test('Resize snaps to a page margin in points and Ctrl bypasses the margin', () => {
+  const s = pair();
+  const proposed: [number, number, number, number] = [0.041, 0.1, 0.4, 0.4];
+  const options = { corner: 0, tolerance: 3, margin: 24 };
+  const result = snapGraphResize(s, s.graphs[0], proposed, options);
+  near(result.bounds[0], 24 / 600);
+  assert.ok(result.guides.some((g) => g.axis === 'x' && g.position === 24));
+  const free = snapGraphResize(s, s.graphs[0], proposed, { ...options, free: true });
+  assert.deepEqual(free.bounds, proposed);
+  assert.deepEqual(free.guides, []);
+});
+
+test('Resize aligns to a gap from the neighboring graph without changing its bounds', () => {
+  const s = pair();
+  const before = structuredClone(s.graphs[1]);
+  const result = snapGraphResize(s, s.graphs[0], [0.1, 0.1, 0.562, 0.4], {
+    corner: 3,
+    tolerance: 3,
+    margin: 24,
+  });
+  near(result.bounds[2], 0.6 - 24 / 600);
+  assert.deepEqual(s.graphs[1], before);
+});

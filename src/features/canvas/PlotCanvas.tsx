@@ -1,3 +1,4 @@
+import { useCanvasPreferences } from '../../state/canvasPreferences';
 import { CanvasInput, type CanvasInputTarget } from './CanvasInput';
 import {
   nearestPoint,
@@ -148,6 +149,7 @@ export function PlotCanvas({
   useEffect(() => {
     setHandHover(null);
   }, [mode, disabled]);
+  const guideMargin = useCanvasPreferences((state) => state.guideMargin);
   const [textBoxes, setTextBoxes] = useState<Record<string, HitBox>>({});
   const [context, setContext] = useState<{ graphId: number; x: number; y: number } | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -170,6 +172,19 @@ export function PlotCanvas({
   useEffect(() => {
     if (disabled) setHover(null);
   }, [disabled]);
+  const [axisEdit, setAxisEdit] = useState<{
+    graphId: number;
+    axis: 'xaxis' | 'yaxis';
+    value: string;
+    x: number;
+    y: number;
+  } | null>(null);
+  const editAxis = (graph: Graph, kind: 'xlabel' | 'ylabel', x: number, y: number) => {
+    setHover(null);
+    onSelect(graph.id, null);
+    const axis = kind === 'xlabel' ? 'xaxis' : 'yaxis';
+    setAxisEdit({ graphId: graph.id, axis, value: graph.axes[axis].label.text, x, y });
+  };
   const configure = (target: HoverTarget) => {
     setHover(null);
     if (target.kind === 'set' && target.setId !== undefined)
@@ -203,7 +218,9 @@ export function PlotCanvas({
         y: Math.max(
           8,
           Math.min(
-            'clientY' in event ? event.clientY + 15 : rect.bottom + 8,
+            ('clientY' in event ? event.clientY : rect.bottom) + 15 <= window.innerHeight - 75
+              ? ('clientY' in event ? event.clientY : rect.bottom) + 15
+              : ('clientY' in event ? event.clientY : rect.top) - 50,
             window.innerHeight - 75,
           ),
         ),
@@ -220,7 +237,9 @@ export function PlotCanvas({
         onSelect(graph.id, seriesId ?? null);
         if ((event.ctrlKey || event.metaKey) && seriesId !== undefined)
           onRegression?.(graph.id, seriesId, event.clientX, event.clientY);
-      } else configure({ graphId: graph.id, kind, label, setId: seriesId, x: 0, y: 0 });
+      } else if (kind === 'xlabel' || kind === 'ylabel')
+        editAxis(graph, kind, event.clientX, event.clientY);
+      else configure({ graphId: graph.id, kind, label, setId: seriesId, x: 0, y: 0 });
     };
     return {
       'data-graph-id': graph.id,
@@ -235,7 +254,10 @@ export function PlotCanvas({
       onClick: activate,
       onDoubleClick: (event: React.MouseEvent<SVGElement>) => {
         event.stopPropagation();
-        configure({ graphId: graph.id, kind, label, setId: seriesId, x: 0, y: 0 });
+        if (disabled || mode !== 'select') return;
+        if (kind === 'xlabel' || kind === 'ylabel')
+          editAxis(graph, kind, event.clientX, event.clientY);
+        else configure({ graphId: graph.id, kind, label, setId: seriesId, x: 0, y: 0 });
       },
       onKeyDown: (event: React.KeyboardEvent<SVGElement>) => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -244,6 +266,9 @@ export function PlotCanvas({
           if (kind === 'set' && seriesId !== undefined && (event.ctrlKey || event.metaKey)) {
             const rect = event.currentTarget.getBoundingClientRect();
             onRegression?.(graph.id, seriesId, rect.left, rect.bottom);
+          } else if (kind === 'xlabel' || kind === 'ylabel') {
+            const rect = event.currentTarget.getBoundingClientRect();
+            editAxis(graph, kind, rect.left, rect.bottom);
           } else configure({ graphId: graph.id, kind, label, setId: seriesId, x: 0, y: 0 });
         }
       },
@@ -306,7 +331,7 @@ export function PlotCanvas({
     const tolerance = (6 * camera.width) / (ref.current?.clientWidth || width);
     const snapped = action.free
       ? { box: proposed, guides: [] as SmartGuide[] }
-      : snapLegend(base, g.id, proposed, tolerance);
+      : snapLegend(base, g.id, proposed, tolerance, guideMargin);
     const anchor = legendAnchor(base, g);
     return {
       point: [anchor[0] + snapped.box.x - original.x, anchor[1] + snapped.box.y - original.y] as [
@@ -330,6 +355,7 @@ export function PlotCanvas({
         action.centered,
       ),
       {
+        margin: guideMargin,
         corner: action.corner!,
         proportional: action.proportional,
         centered: action.centered,
@@ -345,6 +371,7 @@ export function PlotCanvas({
       action.current,
       (6 * camera.width) / (ref.current?.clientWidth || width),
       action.free,
+      guideMargin,
     );
   const preview = useMemo(() => {
     if (
@@ -920,7 +947,6 @@ export function PlotCanvas({
                 )}
                 {showHandles &&
                   mode === 'select' &&
-                  g.id === graphId &&
                   [
                     [b.left, b.bottom],
                     [b.right, b.bottom],
@@ -1075,6 +1101,61 @@ export function PlotCanvas({
                 : 'Ctrl + clique na série para regressão'}
             </small>
           </div>,
+          document.body,
+        )}
+      {axisEdit &&
+        createPortal(
+          <form
+            className="canvas-axis-editor"
+            aria-label={`Editar nome do eixo ${axisEdit.axis === 'xaxis' ? 'X' : 'Y'}`}
+            style={{
+              left: Math.max(8, Math.min(axisEdit.x, window.innerWidth - 320)),
+              top: Math.max(8, Math.min(axisEdit.y + 12, window.innerHeight - 150)),
+            }}
+            onKeyDown={(event) => {
+              event.stopPropagation();
+              if (event.key === 'Escape') setAxisEdit(null);
+            }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (
+                onChange((s) => {
+                  const graph = s.graphs.find((g) => g.id === axisEdit.graphId);
+                  if (graph) graph.axes[axisEdit.axis].label.text = axisEdit.value;
+                })
+              )
+                setAxisEdit(null);
+            }}
+          >
+            <label>
+              Nome do eixo {axisEdit.axis === 'xaxis' ? 'X' : 'Y'}
+              <input
+                autoFocus
+                value={axisEdit.value}
+                maxLength={4096}
+                onFocus={(event) => event.currentTarget.select()}
+                onChange={(event) => setAxisEdit({ ...axisEdit, value: event.target.value })}
+              />
+            </label>
+            <div>
+              <button type="submit" className="button primary">
+                Salvar
+              </button>{' '}
+              <button type="button" className="button" onClick={() => setAxisEdit(null)}>
+                Cancelar
+              </button>{' '}
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  onInspect(axisEdit.graphId, axisEdit.axis);
+                  setAxisEdit(null);
+                }}
+              >
+                Configurar eixo
+              </button>
+            </div>
+          </form>,
           document.body,
         )}
       {input && scene.graphs.some((g) => g.id === input.graphId) && (

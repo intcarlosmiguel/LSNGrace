@@ -56,8 +56,9 @@ async function main() {
     );
     return;
   }
-  if (Number(process.versions.node.split('.')[0]) < 24) {
-    throw new Error('Instale Node.js 24 ou superior.');
+  const [major, minor] = process.versions.node.split('.').map(Number);
+  if (major < 22 || (major === 22 && minor < 12)) {
+    throw new Error('Use Node.js 22.12 ou superior. Com NVM, execute nvm use na pasta do projeto.');
   }
   if (await ready()) {
     await openWindow();

@@ -139,3 +139,56 @@ test('Removing a graph removes its scoped directives, leaves insets and can be u
   useDocument.getState().edit((s) => removeGraph(s, 1));
   assert.equal(useDocument.getState().scene.graphs[0].id, 0);
 });
+
+test('Adding a third panel preserves customized panels, insets and AGR settings', () => {
+  const scene = createBlank();
+  const first = scene.graphs[0];
+  first.axes.xaxis.label.text = 'Tempo (s)';
+  first.axes.yaxis.label.text = 'Amplitude';
+  first.world = [-2, -1, 12, 5];
+  addGraph(scene, 0, 'beside');
+  const second = scene.graphs[1];
+  second.viewport = [1.5, 0.4, 1.9, 0.7];
+  second.frame.style = 0;
+  second.axes.xaxis.bar.enabled = false;
+  second.axes.yaxis.enabled = false;
+  second.title.text = 'Painel personalizado';
+  second.axes.xaxis.label.text = 'Frequência';
+  second.sets = [createSet()];
+  second.sets[0].rows = [
+    [1, 2],
+    [3, 4],
+  ];
+  addGraph(scene, 0, 'inset');
+  const before = structuredClone(scene.graphs);
+  const id = addGraph(scene, second.id, 'beside');
+  assert.deepEqual(scene.graphs.slice(0, -1), before);
+  assert.ok(scene.page.size.every(Number.isInteger), 'Grace requires integer page dimensions');
+  assert.ok(scene.graphs.at(-1)!.viewport[0] > Math.max(...before.map((g) => g.viewport[2])));
+  assert.equal(graphParents(scene).get(2), 0);
+  const restored = parseAgr(serializeAgr(scene));
+  for (const previous of before) {
+    const actual = restored.graphs.find((g) => g.id === previous.id)!;
+    assert.deepEqual(actual.viewport, previous.viewport);
+    assert.deepEqual(actual.world, previous.world);
+    assert.deepEqual(actual.axes, previous.axes);
+    assert.deepEqual(actual.frame, previous.frame);
+    assert.equal(actual.title.text, previous.title.text);
+  }
+  assert.equal(restored.graphs.at(-1)!.id, id);
+  assert.deepEqual(validateScene(scene), []);
+});
+
+test('Adding below keeps the physical position and dimensions of existing panels', async () => {
+  const { graphBox } = await import('../src/core/geometry/coordinates');
+  const scene = createBlank();
+  addGraph(scene, 0, 'inset');
+  const boxes = scene.graphs.map((g) => graphBox(scene, g.viewport));
+  addGraph(scene, 0, 'below');
+  scene.graphs.slice(0, -1).forEach((g, i) => {
+    const actual = graphBox(scene, g.viewport);
+    for (const key of Object.keys(actual) as (keyof typeof actual)[])
+      assert.ok(Math.abs(actual[key] - boxes[i][key]) < 1e-9, key);
+  });
+  assert.deepEqual(validateScene(scene), []);
+});

@@ -3426,3 +3426,118 @@ button svg {
   border-radius: 5px;
   cursor: pointer;
 }
+
+.help-tip-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  padding: 0;
+  margin: 3px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: 600 12px/1 sans-serif;
+  cursor: help;
+  opacity: 0.75;
+}
+.help-tip-trigger:hover,
+.help-tip-trigger:focus-visible {
+  opacity: 1;
+  outline: 2px solid #7398e8;
+  outline-offset: 2px;
+}
+.help-tip-content {
+  position: fixed;
+  z-index: 10000;
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 16px));
+  max-height: calc(50vh - 16px);
+  overflow: auto;
+  padding: 12px 16px;
+  border: 1px solid #64748b;
+  border-radius: 8px;
+  background: #1e293b;
+  color: #f8fafc;
+  box-shadow: 0 6px 24px #0004;
+  font:
+    13px/1.5 system-ui,
+    sans-serif;
+  white-space: normal;
+}
+.help-tip-content p {
+  margin: 0 0 8px;
+}
+.help-tip-content p:last-child {
+  margin-bottom: 0;
+}
+.help-tip-content button {
+  color: inherit;
+  background: transparent;
+  border: 1px solid #64748b;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.help-tip-content dd {
+  margin: 4px 0 10px;
+}
+
+.grace-setup {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid #b77932;
+  border-radius: 10px;
+  background: color-mix(in srgb, #b77932 9%, transparent);
+}
+.grace-setup.is-ready {
+  border-color: #46976c;
+  background: color-mix(in srgb, #46976c 8%, transparent);
+}
+.grace-setup p {
+  margin: 8px 0;
+  line-height: 1.5;
+}
+.grace-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.grace-install-guide {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #b7793266;
+}
+.grace-install-guide pre {
+  overflow-x: auto;
+  padding: 12px;
+  border-radius: 6px;
+  background: #0001;
+  user-select: text;
+}
+.grace-install-guide select {
+  max-width: 100%;
+}
+
+.canvas-axis-editor {
+  position: fixed;
+  z-index: 1000;
+  width: min(304px, calc(100vw - 16px));
+  padding: 12px;
+  border: 1px solid #64748b;
+  border-radius: 8px;
+  background: var(--panel, #18221e);
+  color: var(--text, #f8fafc);
+  box-shadow: 0 8px 24px #0004;
+}
+.canvas-axis-editor label {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.canvas-axis-editor input {
+  width: 100%;
+}

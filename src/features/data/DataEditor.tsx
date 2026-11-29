@@ -1,3 +1,4 @@
+import { HelpTip } from '../../components/HelpTip';
 import { useMemo, useState } from 'react';
 import { parseMixedTable, type Delimiter } from '../../core/import/tabular';
 import { mapSeries, importColors, type SeriesInput } from '../../core/import/series';
@@ -102,13 +103,13 @@ export function DataEditor({
           <span className="eyebrow">{existing ? 'EDITAR SÉRIE' : 'ADICIONAR DADOS'}</span>
           <h2>{existing ? 'Atualize os dados da curva' : 'Crie o seu gráfico'}</h2>
           {existing?.worksheet && (
-            <p>
+            <HelpTip>
               Atualizar aqui substitui os dados visíveis e remove a tabela de transformações,
               incluindo linhas ocultas. Para preservá-la, use Transformações no menu da série.
               Ctrl+Z recupera a substituição.
-            </p>
+            </HelpTip>
           )}
-          <p>Cole uma tabela do Excel, digite os valores ou importe um arquivo.</p>
+          <HelpTip>Cole uma tabela do Excel, digite os valores ou importe um arquivo.</HelpTip>
         </div>
         <button className="icon-button" aria-label="Fechar editor de dados" onClick={onClose}>
           <Icon name="close" />
@@ -153,7 +154,7 @@ export function DataEditor({
             }}
           />
           <div className="table-help">
-            <span>CSV, TSV, DAT ou TXT · AGR/PAR abre o projeto completo</span>
+            <HelpTip>CSV, TSV, DAT ou TXT · AGR/PAR abre o projeto completo</HelpTip>
             <label>
               Separador{' '}
               <select
@@ -257,13 +258,13 @@ export function DataEditor({
                   )}
                 </>
               ) : (
-                <p className="field-hint">As cores serão lidas da coluna selecionada.</p>
+                <HelpTip>As cores serão lidas da coluna selecionada.</HelpTip>
               )}
               {!lineEnabled && !symbolEnabled && (
-                <p className="field-hint">
+                <HelpTip>
                   Linha e símbolos desligados: os pontos não serão desenhados; barras de erro, se
                   configuradas, continuam visíveis.
-                </p>
+                </HelpTip>
               )}
             </div>
           </details>
@@ -347,11 +348,11 @@ export function DataEditor({
                   ))}
                 </select>
               </label>
-              <p className="field-hint">
+              <HelpTip>
                 Cada categoria cria uma curva independente no mesmo gráfico e uma entrada na
                 legenda. A coluna de cor aceita #RRGGBB, #RGB, nomes ou índices Grace (0–15); use
                 uma cor por categoria.
-              </p>
+              </HelpTip>
               <button
                 className="text-button"
                 onClick={() => {
@@ -428,7 +429,7 @@ export function DataEditor({
           ) : (
             <div className="preview-placeholder">
               <Icon name="data" size={28} />
-              <p>As primeiras linhas aparecem aqui.</p>
+              <HelpTip>As primeiras linhas aparecem aqui.</HelpTip>
             </div>
           )}
         </div>

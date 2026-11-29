@@ -1,3 +1,4 @@
+import { HelpTip } from '../../components/HelpTip';
 import { GridProperties } from './GraphAppearance';
 import { LegendProperties } from './LegendProperties';
 import { AxisProperties } from './AxisProperties';
@@ -261,7 +262,7 @@ export function Inspector({
                 />
               </>
             )}
-            <p className="field-hint">Alpha: 0 é transparente; 1 é opaco.</p>
+            <HelpTip>Alpha: 0 é transparente; 1 é opaco.</HelpTip>
             <label className="form-field">
               Conectar pontos
               <select
@@ -402,7 +403,7 @@ export function Inspector({
               <Icon name="trash" size={16} />
               Remover série
             </button>
-            <p className="field-help">Você pode recuperar com Desfazer.</p>
+            <HelpTip>Você pode recuperar com Desfazer.</HelpTip>
           </section>
         </>
       ) : (

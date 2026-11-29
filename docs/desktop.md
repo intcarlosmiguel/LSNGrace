@@ -18,7 +18,7 @@ existente. `src-tauri` é o protótipo anterior; não participa deste empacotame
 
 ## Gerar pacotes
 
-Com Node 24 ou superior, rode `npm ci` e depois:
+Com Node 22.12 ou superior, rode `npm ci` e depois:
 
 ```sh
 npm run desktop:dev
