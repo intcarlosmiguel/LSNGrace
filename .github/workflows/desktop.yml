@@ -42,6 +42,10 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - run: node scripts/validate-desktop.mjs
+      - name: Testar instalação, fechamento e reinstalação no Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/test-windows-installer.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: LSNGrace-${{ matrix.os }}
