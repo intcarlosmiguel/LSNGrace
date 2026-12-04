@@ -21,6 +21,7 @@
     "desktop:dev": "npm run desktop:prepare && electron .",
     "desktop:linux": "npm run desktop:prepare && electron-builder --linux AppImage deb --publish never",
     "desktop:windows": "npm run desktop:prepare && electron-builder --win nsis --publish never",
+    "desktop:windows:linux": "npm run desktop:prepare && node scripts/build-windows-installer.mjs",
     "desktop:release": "npm run desktop:prepare && electron-builder --publish always"
   },
   "dependencies": {

@@ -26,11 +26,11 @@ npm run desktop:linux
 ```
 
 No Windows: `npm run desktop:windows`. Os arquivos ficam em `release/`.
-Para compilar Windows a partir de Linux, o electron-builder pode precisar de Wine;
-o workflow usa um runner Windows para evitar essa dependência de compilação.
-Neste ambiente, a tentativa de criar o instalador pelo Wine falhou.
-O `.exe` portátil foi gerado como alternativa; a instalação NSIS é gerada no
-runner Windows do workflow. A versão portátil requer atualização manual.
+No Linux: `npm run desktop:windows:linux` gera o instalador Windows x64 NSIS.
+Esse comando extrai o desinstalador intermediário com a rotina do próprio
+electron-builder, sem precisar executar o intermediário pelo Wine. O pacote
+final usa o instalador NSIS padrão, com seleção da pasta, atalhos e desinstalação.
+O script usa APIs internas do electron-builder; confira-o ao atualizar essa dependência.
 O instalador Windows ainda não tem certificado de assinatura Authenticode.
 
 ## Atualizações pelo GitHub
