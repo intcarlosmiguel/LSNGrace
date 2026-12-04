@@ -14,7 +14,8 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: sudo apt-get update && sudo apt-get install -y grace
+      - name: Instalar dependências científicas e de validação
+        run: sudo apt-get update && sudo apt-get install -y grace python3 libcairo2 librsvg2-2 poppler-utils
       - run: npm ci
       - run: npm test
       - run: npm run test:grace
@@ -68,5 +69,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" --verify-tag --title "LSNGrace $TAG" --generate-notes
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "LSNGrace $TAG" --generate-notes --draft
+          fi
           gh release upload "$TAG" release/* --clobber
+          gh release edit "$TAG" --draft=false --latest
