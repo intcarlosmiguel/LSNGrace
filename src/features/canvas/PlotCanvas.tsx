@@ -21,7 +21,7 @@ import { nativeTextTargets, type HitBox } from './nativeTextTargets';
 import { createPortal } from 'react-dom';
 import { GraphContextMenu } from './GraphContextMenu';
 import { Icon } from '../../components/Icon';
-import { LiveZoom } from './LiveZoom';
+import { LiveZoom } from './LiveZoomOverlay';
 import { canLiveZoom } from './liveZoom';
 import {
   memo,
