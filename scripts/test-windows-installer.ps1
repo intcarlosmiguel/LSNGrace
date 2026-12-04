@@ -47,7 +47,8 @@ try {
     Write-Host 'PASS: reinstalação encerra processo do LSNGrace sem janela'
 
     # Exercise the real Electron close-window path, including renderer processes.
-    $app = Start-Process "$install/LSNGrace.exe" -PassThru
+    $env:ELECTRON_ENABLE_LOGGING = '1'
+    $app = Start-Process "$install/LSNGrace.exe" -PassThru -RedirectStandardOutput "$root/app.stdout.log" -RedirectStandardError "$root/app.stderr.log"
     $deadline = (Get-Date).AddSeconds(45)
     do {
         Start-Sleep -Milliseconds 500
@@ -66,6 +67,11 @@ try {
     if ($remaining.Count) { throw 'Processos Electron ficaram abertos após fechar a janela.' }
     Install-App
     Write-Host 'PASS: fechar janela encerra todos os processos e permite reinstalar'
+} catch {
+    foreach ($log in @("$root/app.stdout.log", "$root/app.stderr.log")) {
+        if (Test-Path $log) { Get-Content $log -Tail 80 | Write-Host }
+    }
+    throw
 } finally {
     foreach ($process in @($helper, $orphan)) {
         if ($process) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue }

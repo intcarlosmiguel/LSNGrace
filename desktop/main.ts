@@ -4,12 +4,14 @@ import { join } from 'node:path';
 import { startServer } from './server';
 
 let window: BrowserWindow | undefined;
+let quitting = false;
 let status: { phase: string; version?: string; percent?: number; message?: string } = {
   phase: 'idle',
 };
 const update = (next: typeof status) => {
   status = next;
-  window?.webContents.send('updates:changed', status);
+  const contents = window?.webContents;
+  if (!quitting && contents && !contents.isDestroyed()) contents.send('updates:changed', status);
 };
 autoUpdater.autoDownload = false;
 autoUpdater.autoInstallOnAppQuit = false;
@@ -22,6 +24,7 @@ autoUpdater.on('download-progress', (info) =>
 autoUpdater.on('update-downloaded', (info) => update({ phase: 'ready', version: info.version }));
 autoUpdater.on('error', (error) => update({ phase: 'error', message: error.message }));
 async function check() {
+  if (quitting) return;
   if (process.env.PORTABLE_EXECUTABLE_FILE) {
     update({
       phase: 'disabled',
@@ -50,7 +53,15 @@ else {
     .whenReady()
     .then(async () => {
       const { server, url } = await startServer(join(app.getAppPath(), 'dist'), 1421);
-      app.on('before-quit', () => server.close());
+      app.once('before-quit', () => {
+        quitting = true;
+        server.close();
+        server.closeAllConnections();
+        // Do not leave an invisible Electron process holding the installation
+        // open when pending native/network work delays graceful shutdown.
+        const deadline = setTimeout(() => app.exit(0), 3000);
+        deadline.unref();
+      });
       window = new BrowserWindow({
         title: 'LSNGrace',
         width: 1440,
@@ -63,6 +74,9 @@ else {
           nodeIntegration: false,
           sandbox: true,
         },
+      });
+      window.once('closed', () => {
+        window = undefined;
       });
       window.setMenuBarVisibility(false);
       window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -96,11 +110,15 @@ else {
         if (status.phase === 'ready') autoUpdater.quitAndInstall();
       });
       await window.loadURL(url);
+      if (quitting || !window || window.isDestroyed()) return;
       void check();
       const timer = setInterval(() => void check(), 4 * 60 * 60 * 1000);
       timer.unref();
     })
     .catch((error) => {
+      // Closing during loadURL cancels navigation. It is a normal shutdown,
+      // not a startup error that should open a blocking native error dialog.
+      if (quitting) return;
       dialog.showErrorBox('LSNGrace', String(error));
       app.quit();
     });
