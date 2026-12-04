@@ -49,12 +49,14 @@ try {
     # Exercise the real Electron close-window path, including renderer processes.
     $env:ELECTRON_ENABLE_LOGGING = '1'
     $app = Start-Process "$install/LSNGrace.exe" -PassThru -RedirectStandardOutput "$root/app.stdout.log" -RedirectStandardError "$root/app.stderr.log"
+    $title = [System.Net.WebUtility]::HtmlDecode(([regex]::Match((Get-Content index.html -Raw), '<title>(.*?)</title>')).Groups[1].Value)
     $deadline = (Get-Date).AddSeconds(45)
     do {
         Start-Sleep -Milliseconds 500
         $app.Refresh()
         if ($app.HasExited) { throw 'Aplicativo encerrou antes de abrir a janela.' }
-    } while ($app.MainWindowHandle -eq 0 -and (Get-Date) -lt $deadline)
+    } while (($app.MainWindowHandle -eq 0 -or $app.MainWindowTitle -ne $title) -and (Get-Date) -lt $deadline)
+    if ($app.MainWindowTitle -ne $title) { throw "Interface não ficou pronta: $($app.MainWindowTitle)" }
     if (-not $app.CloseMainWindow()) { throw 'Não foi possível fechar a janela do aplicativo.' }
     if (-not $app.WaitForExit(15000)) { throw 'Processo principal continuou aberto após fechar a janela.' }
     $deadline = (Get-Date).AddSeconds(15)

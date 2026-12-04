@@ -64,6 +64,7 @@ else {
       });
       window = new BrowserWindow({
         title: 'LSNGrace',
+        show: false,
         width: 1440,
         height: 960,
         minWidth: 850,
@@ -74,6 +75,9 @@ else {
           nodeIntegration: false,
           sandbox: true,
         },
+      });
+      window.once('ready-to-show', () => {
+        if (!quitting && window && !window.isDestroyed()) window.show();
       });
       window.once('closed', () => {
         window = undefined;
