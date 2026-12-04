@@ -11,13 +11,16 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $root = "$env:RUNNER_TEMP/lsngrace-diagnostic"
+          $root = Join-Path $env:RUNNER_TEMP 'lsngrace-diagnostic'
+          $install = Join-Path $root 'app'
           New-Item -ItemType Directory -Force $root | Out-Null
           Invoke-WebRequest 'https://github.com/intcarlosmiguel/LSNGrace/releases/download/v0.1.6/LSNGrace-Setup-0.1.6-x64.exe' -OutFile "$root/setup.exe"
-          $setup = Start-Process "$root/setup.exe" -ArgumentList "/S --currentuser /D=$root/app" -PassThru
+          $setup = Start-Process "$root/setup.exe" -ArgumentList "/S --currentuser /D=$install" -PassThru
           if (-not $setup.WaitForExit(120000)) { throw 'Instalação bloqueada' }
+          Write-Host "Installer exit: $($setup.ExitCode); target: $install"
+          Get-ChildItem $install -Filter '*.exe' | Select-Object FullName
           $env:ELECTRON_ENABLE_LOGGING = '1'
-          $app = Start-Process "$root/app/LSNGrace.exe" -PassThru -RedirectStandardOutput "$root/stdout.log" -RedirectStandardError "$root/stderr.log"
+          $app = Start-Process (Join-Path $install 'LSNGrace.exe') -PassThru -RedirectStandardOutput "$root/stdout.log" -RedirectStandardError "$root/stderr.log"
           Start-Sleep -Seconds 5
           Get-Process LSNGrace | Format-List Id,MainWindowTitle,MainWindowHandle,Responding
           Get-CimInstance Win32_Process -Filter "Name = 'LSNGrace.exe'" | Format-List ProcessId,ParentProcessId,CommandLine
