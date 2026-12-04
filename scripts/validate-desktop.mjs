@@ -13,7 +13,8 @@ if (!archives.length) throw Error('Nenhum pacote desktop encontrado.');
 for (const archive of archives) {
   let checked = 0;
   for (const entry of listPackage(archive)) {
-    const name = entry.replace(/^\//, '');
+    // listPackage uses the host separator, including a leading backslash on Windows.
+    const name = entry.replace(/^[/\\]+/, '');
     const info = statFile(archive, name);
     if (info.files || info.link || info.unpacked || info.size === undefined) continue;
     const bytes = extractFile(archive, name);
