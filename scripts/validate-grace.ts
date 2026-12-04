@@ -63,7 +63,23 @@ try {
     const input = join(dir, `${name}.agr`),
       output = join(dir, `${name}-grace.agr`),
       figure = join(dir, `${name}.svg`);
-    writeFileSync(input, serializeAgr(scene));
+    // Reference files also list unused fonts from the machine that created them.
+    // Grace font catalogues differ across distributions. The native oracle uses
+    // the standard 14 fonts; the parser round-trip tests retain the full catalogue.
+    const serialized = serializeAgr(scene);
+    const fontUses = [...serialized.matchAll(/^(?!@\s*map\s+font\b).*?\bfont\s+(\d+)\b/gm)];
+    assert.ok(
+      fontUses.every((match) => Number(match[1]) < 14),
+      'Fixture requires nonstandard fonts',
+    );
+    assert.ok(
+      !/\\f\{(?!\}|(?:[0-9]|1[0-3])\})/.test(serialized),
+      'Fixture uses a nonstandard inline font',
+    );
+    writeFileSync(
+      input,
+      serializeAgr({ ...scene, fonts: scene.fonts.filter((font) => font.id < 14) }),
+    );
     const result = spawnSync(
       'gracebat',
       ['-noask', input, '-saveall', output, '-hdevice', 'SVG', '-printfile', figure, '-hardcopy'],
